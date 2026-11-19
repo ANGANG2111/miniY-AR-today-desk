@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>永恒之塔2｜今日作战台</title>
+<script>
+(function () {
+  var APP_W = 440;
+  var APP_H = 600;
+  var locking = false;
+  function fitSize(setHeight) {
+    if (locking) return;
+    if (window.outerWidth < 1 || window.innerWidth < 1) return;
+    var extraW = window.outerWidth - window.innerWidth;
+    var extraH = window.outerHeight - window.innerHeight;
+    if (!isFinite(extraW) || extraW < 0 || extraW > 120) return;
+    if (!isFinite(extraH) || extraH < 0 || extraH > 200) return;
+    var targetW = APP_W + extraW;
+    var targetH = setHeight ? (APP_H + extraH) : window.outerHeight;
+    if (Math.abs(window.outerWidth - targetW) <= 1 && Math.abs(window.outerHeight - targetH) <= 1) return;
+    locking = true;
+    try { window.resizeTo(targetW, targetH); } catch (e) {}
+    setTimeout(function () { locking = false; }, 80);
+  }
+  fitSize(true);
+  window.addEventListener("load", function () { fitSize(true); });
+  window.addEventListener("resize", function () {
+    clearTimeout(window.__opsFitT);
+    window.__opsFitT = setTimeout(function () { fitSize(false); }, 80);
+  });
+  setTimeout(function () { fitSize(true); }, 200);
+  setTimeout(function () { fitSize(true); }, 600);
+})();
+</script>
+<style>
+:root {
+  --bg: #0b1020;
+  --bg-2: #10182a;
+  --panel: #151e33;
+  --panel-2: #1a2540;
+  --ink: #e8eef8;
+  --muted: #8b97ad;
+  --dim: #6b7690;
+  --line: #2a3654;
+  --gold: #e0b56a;
+  --gold-dim: #b8924a;
+  --cobalt: #5b8cff;
+  --cobalt-2: #3d6be0;
+  --ok: #6ee7b7;
+  --warn-bg: #3a2c14;
+  --warn-ink: #f3d7a8;
+  --cat-boss: #ff8f8a;
+  --cat-abyss: #5ee0d4;
+  --cat-pvp: #8ab4ff;
+  --cat-dungeon: #9cdc7a;
+  --cat-event: #ffb56b;
+  --cat-chore: #d3a6ff;
+  --shadow: 0 8px 28px rgba(4, 8, 20, 0.45);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px/1.45 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  height: 100%;
+}
+body {
+  background:
+    radial-gradient(1200px 400px at 80% -10%, rgba(91, 140, 255, 0.16), transparent 55%),
+    radial-gradient(800px 300px at 0% 0%, rgba(224, 181, 106, 0.1), transparent 50%),
+    var(--bg);
+  overflow: hidden;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.chrome {
+  flex: 0 0 auto;
+  background:
+    linear-gradient(180deg, #2a3d6a 0%, #1e2d52 58%, #182446 100%);
+  border-bottom: 2px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  z-index: 5;
+}
+.top {
+  padding: 10px 12px 8px;
+  background: transparent;
+  border-bottom: 1px solid rgba(224, 181, 106, 0.2);
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+.clock {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.next-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.next-kicker {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.next-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.next-main strong { font-weight: 700; }
+.next-line .remain-badge { flex: 0 0 auto; margin-left: 2px; }
+.howto {
+  margin: 6px 0 0;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  background: transparent;
+}
+.tabs button {
+  appearance: none;
+  flex: 1 1 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--cobalt), var(--cobalt-2));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(61, 107, 224, 0.35);
+}
+.panel {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 10px 12px 16px;
+  background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.panel[hidden] { display: none; }
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+.sec-head h2 {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.progress {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 12px;
+}
+.event-list, .check-list { display: grid; gap: 6px; }
+.event-row, .check-row, .remind-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.event-row {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  gap: 8px;
+  padding: 7px 8px 7px 0;
+  align-items: center;
+}
+.event-row .dot {
+  width: 8px;
+  height: 100%;
+  border-radius: 10px 0 0 10px;
+  background: var(--muted);
+}
+.event-row.cat-boss .dot { background: var(--cat-boss); }
+.event-row.cat-abyss .dot { background: var(--cat-abyss); }
+.event-row.cat-pvp .dot { background: var(--cat-pvp); }
+.event-row.cat-dungeon .dot { background: var(--cat-dungeon); }
+.event-row.cat-event .dot { background: var(--cat-event); }
+.event-row.cat-chore .dot { background: var(--cat-chore); }
+.event-name { font-weight: 700; }
+.event-name.cat-boss { color: var(--cat-boss); }
+.event-name.cat-abyss { color: var(--cat-abyss); }
+.event-name.cat-pvp { color: var(--cat-pvp); }
+.event-name.cat-dungeon { color: var(--cat-dungeon); }
+.event-name.cat-event { color: var(--cat-event); }
+.event-name.cat-chore { color: var(--cat-chore); }
+.event-meta { color: var(--muted); font-size: 11.5px; }
+.event-row.open { background: #1c2744; }
+.empty {
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 10px 4px;
+}
+.check-row {
+  padding: 6px 8px 4px;
+}
+.check-row label {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  cursor: pointer;
+}
+.check-row input { margin: 3px 0 0; accent-color: var(--cobalt); }
+.check-title { font-weight: 650; }
+.check-row label:has(input:checked) .check-title {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.pri {
+  font-size: 10.5px;
+  color: var(--gold);
+  white-space: nowrap;
+  padding-top: 1px;
+}
+.check-row details {
+  margin: 2px 0 4px 26px;
+}
+.check-row summary {
+  color: var(--dim);
+  font-size: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+.check-row summary::-webkit-details-marker { display: none; }
+.check-row summary::before { content: "说明 ▸ "; }
+.check-row details[open] summary::before { content: "说明 ▾ "; }
+.check-row details p {
+  margin: 4px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.reset-note {
+  margin: 8px 0 0;
+  color: var(--dim);
+  font-size: 11px;
+}
+.week-anchors {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.week-anchors div { padding-left: 8px; border-left: 2px solid var(--line); }
+.remind-box { padding: 8px 10px; margin-top: 10px; }
+.remind-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.remind-box .rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 8px 0 0;
+}
+.remind-box label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
+.remind-box label.cat-boss { color: var(--cat-boss); }
+.remind-box label.cat-abyss { color: var(--cat-abyss); }
+.remind-box label.cat-pvp { color: var(--cat-pvp); }
+.remind-box label.cat-event { color: var(--cat-event); }
+.remind-box label.cat-chore { color: var(--cat-chore); }
+.remind-box button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.remind-box button[aria-pressed="true"] {
+  background: var(--cobalt);
+  border-color: transparent;
+  color: #fff;
+}
+.remain-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px 3px;
+  vertical-align: middle;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: #223057;
+  border: 1px solid #31436c;
+  border-radius: 9px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  color: var(--gold);
+  line-height: 1;
+}
+.remain-badge .prefix,
+.remain-badge .unit { font-size: 11px; font-weight: 700; }
+.remain-badge .num { font-size: 15px; font-weight: 800; }
+.remain-badge .num.sec { font-size: 11px; font-weight: 700; }
+.remain-badge .unit.sec { font-size: 10px; font-weight: 700; }
+.next-line .remain-badge {
+  padding: 7px 11px 6px;
+  background: #0c1222;
+  border: 2px solid var(--gold);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(224, 181, 106, 0.35);
+}
+.next-line .remain-badge .prefix,
+.next-line .remain-badge .unit { font-size: 11.5px; }
+.next-line .remain-badge .num { font-size: 20px; }
+.next-line .remain-badge .num.sec { font-size: 13px; font-weight: 700; }
+.next-line .remain-badge .unit.sec { font-size: 10.5px; }
+.event-row.open .remain-badge,
+.remain-badge.soon,
+.next-line .remain-badge.soon {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: transparent;
+}
+.next-line .remain-badge.soon {
+  background: #4a3410;
+  border: 2px solid #f3d7a8;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35), 0 0 18px rgba(243, 215, 168, 0.28);
+}
+.foot {
+  flex: 0 0 auto;
+  padding: 6px 12px 8px;
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.4;
+  border-top: 1px solid var(--line);
+  background: rgba(11, 16, 32, 0.95);
+}
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 20, 0.62);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-back[hidden] { display: none; }
+.modal {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 380px;
+  width: 100%;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.modal h3 { margin: 0 0 6px; font-size: 16px; }
+.modal .when { color: var(--gold); font-weight: 700; margin: 0 0 6px; }
+.modal p { margin: 6px 0; }
+.modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+.modal-actions button {
+  appearance: none;
+  border: 0;
+  background: var(--cobalt);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.modal.cat-boss h3, .modal.cat-boss .when { color: var(--cat-boss); }
+.modal.cat-abyss h3, .modal.cat-abyss .when { color: var(--cat-abyss); }
+.modal.cat-pvp h3, .modal.cat-pvp .when { color: var(--cat-pvp); }
+.modal.cat-event h3, .modal.cat-event .when { color: var(--cat-event); }
+.modal.cat-chore h3, .modal.cat-chore .when { color: var(--cat-chore); }
+.modal.cat-dungeon h3, .modal.cat-dungeon .when { color: var(--cat-dungeon); }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="chrome">
+  <header class="top">
+      <div class="brand">
+        <h1>永恒之塔2｜今日作战台</h1>
+        <div class="clock" id="clock"></div>
+      </div>
+      <div class="next-line" id="next-line" aria-live="polite"></div>
+      <p class="howto">窗口开着才会到点提醒，关掉就不再提醒。本地文件无法使用后台服务。</p>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="作战台栏目">
+      <button type="button" role="tab" id="tab-today" data-tab="today" aria-selected="true" aria-controls="panel-today">今日</button>
+      <button type="button" role="tab" id="tab-week" data-tab="week" aria-selected="false" aria-controls="panel-week">本周</button>
+    </nav>
+  </div>
+  <main class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today">
+    <div class="sec-head"><h2>今日活动</h2></div>
+    <div class="event-list" id="today-events"></div>
+    <div class="sec-head"><h2>每日必做</h2><div class="progress" id="daily-progress">0/0</div></div>
+    <div class="check-list" id="daily-list"></div>
+    <p class="reset-note">勾选会在每天 05:00（北京时间 UTC+8）作为个人提醒清除。11/18公告里的每日 05:00 只明确用于交易结算／基纳购买限额，不表示以上每项都是官方每日重置。</p>
+    <details class="remind-box">
+      <summary>到点提醒设置</summary>
+      <div class="rows">
+        <button type="button" id="btn-toggle-remind" aria-pressed="true">提醒已开启</button>
+        <label><input type="checkbox" id="chk-sound"> 提示音</label>
+        <label><input type="checkbox" id="lead-5"> 提前 5 分钟</label>
+        <label><input type="checkbox" id="lead-0"> 到点提醒</label>
+        <button type="button" id="btn-notify">允许系统通知</button>
+      </div>
+      <div class="rows">
+        <label class="cat-boss"><input type="checkbox" id="evt-kairah"> 监视者卡伊拉</label>
+        <label class="cat-abyss"><input type="checkbox" id="evt-artifact"> 神器占领战</label>
+        <label class="cat-event"><input type="checkbox" id="evt-dimension"> 次元进攻／周年替代</label>
+        <label class="cat-pvp"><input type="checkbox" id="evt-battleground"> 战场</label>
+        <label class="cat-abyss"><input type="checkbox" id="evt-frontier"> 深渊边陲之地</label>
+        <label class="cat-abyss"><input type="checkbox" id="evt-riftzone"> 深渊裂缝地带</label>
+        <label class="cat-boss"><input type="checkbox" id="evt-nahma"> 纳赫玛（指南时刻）</label>
+        <label class="cat-chore"><input type="checkbox" id="evt-reset"> 耶拉库斯周限重置</label>
+        <label class="cat-chore"><input type="checkbox" id="evt-trade"> 交易／基纳重置</label>
+      </div>
+      <p class="reset-note">默认会提醒卡伊拉、神器占领战、次元进攻／周年替代、战场和边陲之地的开始时刻。裂缝地带、纳赫玛和重置项默认关闭，可自行勾选。提醒只在开始或提前时刻弹出一次，不会每秒响。开放时段内仍会继续显示倒计时。通知过后请同时看游戏内倒数。</p>
+    </details>
+  </main>
+  <main class="panel" id="panel-week" role="tabpanel" aria-labelledby="tab-week" hidden>
+    <div class="sec-head"><h2>本周固定活动</h2></div>
+    <div class="week-anchors">
+      <div>耶拉库斯遗迹周限：周三 05:00 重置（官方已确认）</div>
+      <div>神器占领战：周三、周六 22:00</div>
+      <div>深渊裂缝地带：周二、周四 22:00（指南记载，默认不自动提醒）</div>
+    </div>
+    <div class="sec-head"><h2>每周收益</h2><div class="progress" id="week-progress">0/0</div></div>
+    <div class="check-list" id="week-list"></div>
+    <p class="reset-note">只有耶拉库斯遗迹写明周三 05:00 重置；远征试炼官方指南写周三重置，但未写具体时刻。其余项目官方未写统一重置时刻。为方便使用，本页勾选会在周三 05:00 作为个人提醒一起清除，这不是系统重置。</p>
+  </main>
+  <footer class="foot">每日每周与BOSS内容对应 2026-11-18 07:20 核查版。</footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  const TZ = "Asia/Shanghai";
+  const TITLE = "永恒之塔2｜今日作战台";
+  const NS = "aion2tw-opsdesk-2026-11-19";
+  const KEYS = {
+    tab: NS + "-tab",
+    daily: NS + "-daily",
+    weekly: NS + "-weekly",
+    settings: NS + "-settings"
+  };
+  const CAT_BY_GROUP = {
+    kairah: "boss", nahma: "boss", artifact: "abyss", frontier: "abyss", riftzone: "abyss",
+    battleground: "pvp", dimension: "event", reset: "chore", trade: "chore"
+  };
+  const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const events = [{"id":"kairah-01","group":"kairah","name":"监视者卡伊拉","place":"深渊下层","days":[0,1,2,3,4,5,6],"hour":1,"minute":0,"note":"11/11公告四个时刻之一。配对依序开启，以游戏内倒数为准，不保证每个区同一秒出现。"},{"id":"kairah-09","group":"kairah","name":"监视者卡伊拉","place":"深渊下层","days":[0,1,2,3,4,5,6],"hour":9,"minute":0,"note":"11/11公告四个时刻之一。配对依序开启，以游戏内倒数为准，不保证每个区同一秒出现。"},{"id":"kairah-13","group":"kairah","name":"监视者卡伊拉","place":"深渊下层","days":[0,1,2,3,4,5,6],"hour":13,"minute":0,"note":"11/11公告四个时刻之一。配对依序开启，以游戏内倒数为准，不保证每个区同一秒出现。"},{"id":"kairah-21","group":"kairah","name":"监视者卡伊拉","place":"深渊下层","days":[0,1,2,3,4,5,6],"hour":21,"minute":0,"note":"11/11公告四个时刻之一。配对依序开启，以游戏内倒数为准，不保证每个区同一秒出现。"},{"id":"artifact-wed","group":"artifact","name":"神器占领战","place":"深渊","days":[3],"hour":22,"minute":0,"note":"11/11已调整开始时间为周三22:00。这是次元核争夺活动，不是额外一只世界王。"},{"id":"artifact-sat","group":"artifact","name":"神器占领战","place":"深渊","days":[6],"hour":22,"minute":0,"note":"11/11已调整开始时间为周六22:00。这是次元核争夺活动，不是额外一只世界王。"},{"id":"dim-1230","group":"dimension","name":"次元进攻／周年替代活动","place":"活动区域","days":[0,1,2,3,4,5,6],"hour":12,"minute":30,"until":"2026-12-02","note":"11/11公告：至12/2维护前，12:30、18:30、23:30部分场次由周年活动替代。请看地图与系统通知，不是所有半点都已确认开放。"},{"id":"dim-1830","group":"dimension","name":"次元进攻／周年替代活动","place":"活动区域","days":[0,1,2,3,4,5,6],"hour":18,"minute":30,"until":"2026-12-02","note":"11/11公告：至12/2维护前，12:30、18:30、23:30部分场次由周年活动替代。请看地图与系统通知，不是所有半点都已确认开放。"},{"id":"dim-2330","group":"dimension","name":"次元进攻／周年替代活动","place":"活动区域","days":[0,1,2,3,4,5,6],"hour":23,"minute":30,"until":"2026-12-02","note":"11/11公告：至12/2维护前，12:30、18:30、23:30部分场次由周年活动替代。请看地图与系统通知，不是所有半点都已确认开放。"},{"id":"bg-1100","group":"battleground","name":"战场开放","place":"战略竞技场","days":[0,1,2,3,4,5,6],"hour":11,"minute":0,"endHour":14,"endMinute":0,"note":"官方战场指南开放时段：11:00—14:00。11/11已改模式为2对2「奥德碎晶的摇篮」，但没有重列开放时间。请看游戏内配对面板。"},{"id":"bg-2000","group":"battleground","name":"战场开放","place":"战略竞技场","days":[0,1,2,3,4,5,6],"hour":20,"minute":0,"endHour":22,"endMinute":0,"note":"官方战场指南开放时段：20:00—22:00。11/11已改模式为2对2「奥德碎晶的摇篮」，但没有重列开放时间。请看游戏内配对面板。"},{"id":"frontier-1100","group":"frontier","name":"深渊边陲之地开放","place":"深渊","days":[0,1,2,3,4,5,6],"hour":11,"minute":0,"endHour":13,"endMinute":30,"note":"官方深渊指南：11:00—13:30窗口，期间每30分钟一场。11/11未改此时段。提醒只在窗口开始时弹出。"},{"id":"frontier-2000","group":"frontier","name":"深渊边陲之地开放","place":"深渊","days":[0,1,2,3,4,5,6],"hour":20,"minute":0,"endHour":23,"endMinute":30,"note":"官方深渊指南：20:00—23:30窗口，期间每30分钟一场。11/11未改此时段。提醒只在窗口开始时弹出。"},{"id":"rift-tue","group":"riftzone","name":"深渊裂缝地带","place":"深渊","days":[2],"hour":22,"minute":0,"note":"官方深渊指南：周二22:00开启。须在准备期间入场，准备结束不能再进。11/11未重列此时段，以游戏内图标为准。"},{"id":"rift-thu","group":"riftzone","name":"深渊裂缝地带","place":"深渊","days":[4],"hour":22,"minute":0,"note":"官方深渊指南：周四22:00开启。须在准备期间入场，准备结束不能再进。11/11未重列此时段，以游戏内图标为准。"},{"id":"nahma-fri","group":"nahma","name":"守护神将纳赫玛（指南时刻）","place":"深渊下层／中层","days":[5],"hour":22,"minute":0,"note":"旧指南写周五22:00。11/11只确认神器占领战与纳赫玛同一时段、占领战仍为周三、周六22:00，没有完整重列纳赫玛日期。请先看当日深渊倒数。"},{"id":"nahma-sun","group":"nahma","name":"守护神将纳赫玛（指南时刻）","place":"深渊下层／中层","days":[0],"hour":22,"minute":0,"note":"旧指南写周日22:00。11/11只确认神器占领战与纳赫玛同一时段、占领战仍为周三、周六22:00，没有完整重列纳赫玛日期。请先看当日深渊倒数。"},{"id":"reset-yerakus","group":"reset","name":"耶拉库斯遗迹周限重置","place":"超越","days":[3],"hour":5,"minute":0,"note":"11/11公告：最终首领每周消灭上限5次，周三05:00重置。该时刻不能外推成所有周常的重置时刻。"},{"id":"trade-0500","group":"trade","name":"交易结算与基纳购买限额重置","place":"交易","days":[0,1,2,3,4,5,6],"hour":5,"minute":0,"note":"11/18公告：新的交易结算与基纳购买限制每日05:00重置。这不是所有日常内容的重置时刻。"}];
+  const dailyItems = [{"id":"energy","label":"能量、票券与到期奖励","pri":"P0","note":"上线先看奥德能量、恶梦次数、庆典钥匙、任务倒数，领取已达成奖励。不要求全部每天清零；即将满额或到期的先处理。"},{"id":"expedition","label":"远征","pri":"P0防满／P1","note":"按缺失装备部位与保底进度选本，优先稳定通关。最终首领奖励涉及奥德能量与贡献；不写死当前恢复量、容量或每箱消耗。进本前核对。"},{"id":"transcend","label":"超越","pri":"P1","note":"以阿尔卡那养成为主要目标；选择能稳定完成的阶层。挑战次数、首领消灭次数、能量与领奖条件分开看。耶拉库斯遗迹周限见本周。"},{"id":"nightmare","label":"恶梦","pri":"P0防满／P1","note":"获取梦幻破片、兑换成长商品，兼顾排名。官方指南写入场消耗1次、每日2次、最多免费补充至14次；不是成功后才扣。11/11新增梦层V。"},{"id":"mission","label":"使命／指令书","pri":"P1","note":"挑需要的奖励，不为清空列表浪费时间与刷新财货。指南“同时最多5个”不是“每日只能做5个”；每日最多刷新50次也不是推荐刷新量。"},{"id":"supply","label":"紧急补给委托","pri":"P0到期／可跳","note":"低成本材料换深渊点数，交付前算材料成本。按该委托截止倒数；不是所有委托统一每日刷新。昂贵材料的低收益委托可以跳。"},{"id":"festival","label":"树古庆典","pri":"P0防满／P2","note":"百年蔘标志兑换商店商品。领取奖励消耗钥匙，按周期补充；本次未确认现行容量与完整时段，查看“进行时间／奖励钥匙”。"},{"id":"dimension","label":"次元进攻／周年替代","pri":"P2","note":"顺路参与，注意贡献与剩余领奖额度。指南领奖上限2次/日、14次/周，参与不限。11/11公告：12:30、18:30、23:30部分场次由周年活动替代，至12/2维护前。"},{"id":"abyss-pvp","label":"深渊与竞技场","pri":"PVP优先／P2","note":"按PVP养成与赛季目标参与，不把纯刷时长当收益。深渊周/季点数上限看画面图标；未确认当前具体数字。竞技场现行时段、每日奖励额度以面板核对。"},{"id":"claim","label":"签到、邮件与通行证领奖","pri":"P0到期","note":"领取已解锁、临近过期的奖励。当前活动名称与奖励份数不凭空填；付费订阅和通行证不是默认必买。"}];
+  const weeklyItems = [{"id":"growth","label":"成长副本（原每日副本）","pri":"P1","note":"按强化石、宠物、基纳缺口选对应副本。11/11已更名，并纳入觉醒战。旧指南所列原每日副本每服每周14次、入场扣1次；不据此推断账号角色共享，亦不将14次套给觉醒战。现界面分池额度优先核对。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"},{"id":"awakening","label":"觉醒战","pri":"P1","note":"单人限时挑战，利用区域目标提供的增益与首领减益。11/11正式公告：基本挑战次数每周3次提高到9次，改为服务器共用。不是旧攻略的每周3次。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"},{"id":"trial","label":"远征试炼","pri":"P1","note":"拿克服标志；选有实际收益、可稳定完成的档位。官方指南写各难度每周1次、周三重置；别把所有档位都列为强制任务。","reset":"官方指南：周三重置（未写具体时刻）；此处按周三 05:00 清除勾选，作为个人提醒。"},{"id":"yerakus","label":"耶拉库斯遗迹（超越）","pri":"P1","note":"按阿尔卡那需求与能力安排通关。11/11公告：最终首领每周消灭上限5次，周三05:00重置。该时刻不能外推成所有周常的重置时刻。","reset":"官方重置：周三 05:00。"},{"id":"sanctuary","label":"圣域组队","pri":"P1／有队再做","note":"有稳定队伍再安排；按装备需求、保底进度选本。首领消灭次数与奖励次数是不同限制，周期和门槛以副本面板为准。11/18公告新增穆斯费尔圣杯简单难度，需维护后确认开放。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"},{"id":"battleground","label":"战场胜利奖励","pri":"PVP向P1","note":"勋章与深渊点数；PVP养成优先。指南写每周最多3场胜利奖励，不是只能参加3场。11/11已改2对2、奥德碎晶的摇篮模式，别再按旧5对5攻略组队。开放时间：每日11:00—14:00、20:00—22:00。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"},{"id":"season","label":"周补给、赛季周任务、通行证","pri":"P1／P0到期","note":"结合已经做的内容完成，领取盟誓铸币等对应奖励。核对截止倒数、经验进度和商店期限；不把同一次副本重复算为两份次数收益。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"},{"id":"legion","label":"军团协作","pri":"P2","note":"提前约队，使用根据地制作、仓库、稻草人等已开放设施。没有核实固定每日捐献或军团周王次数，不编成必做。","reset":"官方未写统一重置时刻；勾选会在周三 05:00 作为个人提醒清除。"}];
+
+  const defaults = {
+    on: true,
+    sound: true,
+    leads: [5, 0],
+    groups: { kairah: true, artifact: true, dimension: true, battleground: true, frontier: true, riftzone: false, nahma: false, reset: false, trade: false }
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function loadSettings() {
+    const parsed = loadJson(KEYS.settings, null);
+    if (!parsed) return { on: defaults.on, sound: defaults.sound, leads: defaults.leads.slice(), groups: Object.assign({}, defaults.groups) };
+    return {
+      on: parsed.on !== false,
+      sound: parsed.sound !== false,
+      leads: Array.isArray(parsed.leads) ? parsed.leads.map(Number) : defaults.leads.slice(),
+      groups: Object.assign({}, defaults.groups, parsed.groups || {})
+    };
+  }
+
+  let settings = loadSettings();
+  const fired = new Set();
+  let modalQueue = [];
+  let modalOpen = false;
+  let titleTimer = null;
+  const originalTitle = TITLE;
+
+  function shanghaiParts(date) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      weekday: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(date);
+    const get = function (type) { return parts.find(function (p) { return p.type === type; }).value; };
+    const week = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return {
+      year: +get("year"),
+      month: +get("month"),
+      day: +get("day"),
+      hour: +get("hour"),
+      minute: +get("minute"),
+      second: +get("second"),
+      weekday: week[get("weekday")]
+    };
+  }
+
+  function shanghaiToUtc(y, m, d, hh, mm, ss) {
+    return new Date(Date.UTC(y, m - 1, d, hh - 8, mm, ss || 0));
+  }
+
+  function addDays(y, m, d, n) {
+    const dt = new Date(Date.UTC(y, m - 1, d + n));
+    return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+  }
+
+  function dateKey(y, m, d) {
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function isBeforeUntil(y, m, d, ev) {
+    if (!ev.until) return true;
+    return dateKey(y, m, d) < ev.until;
+  }
+
+  function windowEnd(item) {
+    if (item.ev.endHour == null) return null;
+    let end = shanghaiToUtc(item.y, item.m, item.d, item.ev.endHour, item.ev.endMinute || 0, 0);
+    if (end.getTime() <= item.at.getTime()) {
+      const next = addDays(item.y, item.m, item.d, 1);
+      end = shanghaiToUtc(next.year, next.month, next.day, item.ev.endHour, item.ev.endMinute || 0, 0);
+    }
+    return end;
+  }
+
+  function isOpen(item, now) {
+    const end = windowEnd(item);
+    return !!(end && now.getTime() >= item.at.getTime() && now.getTime() < end.getTime());
+  }
+
+  function occurrencesFrom(now, horizonDays) {
+    const p = shanghaiParts(now);
+    const out = [];
+    for (let i = 0; i < horizonDays + 1; i++) {
+      const day = addDays(p.year, p.month, p.day, i);
+      const wd = (p.weekday + i) % 7;
+      events.forEach(function (ev) {
+        if (ev.days.indexOf(wd) === -1 || !isBeforeUntil(day.year, day.month, day.day, ev)) return;
+        const at = shanghaiToUtc(day.year, day.month, day.day, ev.hour, ev.minute, 0);
+        const item = { ev: ev, at: at, y: day.year, m: day.month, d: day.day, wd: wd };
+        const end = windowEnd(item);
+        const stillOpen = end && now.getTime() >= at.getTime() && now.getTime() < end.getTime();
+        if (stillOpen || at.getTime() >= now.getTime() - 60 * 1000) out.push(item);
+      });
+    }
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  }
+
+  function catOf(ev) { return ev.cat || CAT_BY_GROUP[ev.group] || ""; }
+  function groupOn(ev) { return settings.groups[ev.group] !== false; }
+
+  function gameDayKey(now) {
+    const p = shanghaiParts(now);
+    if (p.hour < 5) {
+      const prev = addDays(p.year, p.month, p.day, -1);
+      return dateKey(prev.year, prev.month, prev.day);
+    }
+    return dateKey(p.year, p.month, p.day);
+  }
+
+  function gameWeekKey(now) {
+    const p = shanghaiParts(now);
+    let y = p.year, m = p.month, d = p.day, wd = p.weekday;
+    if (p.hour < 5) {
+      const prev = addDays(y, m, d, -1);
+      y = prev.year; m = prev.month; d = prev.day;
+      wd = (wd + 6) % 7;
+    }
+    const back = (wd - 3 + 7) % 7;
+    const wed = addDays(y, m, d, -back);
+    return dateKey(wed.year, wed.month, wed.day);
+  }
+
+  function loadChecks(key, currentStamp) {
+    const stored = loadJson(key, null);
+    if (!stored || stored.stamp !== currentStamp || !stored.checks) return {};
+    return stored.checks;
+  }
+
+  function saveChecks(key, stamp, checks) {
+    saveJson(key, { stamp: stamp, checks: checks });
+  }
+
+  function formatWhen(item, now) {
+    const p = shanghaiParts(now || new Date());
+    const same = item.y === p.year && item.m === p.month && item.d === p.day;
+    let text = (same ? "今日" : weekdayNames[item.wd]) + " " + pad(item.ev.hour) + ":" + pad(item.ev.minute);
+    if (item.ev.endHour != null) text += "–" + pad(item.ev.endHour) + ":" + pad(item.ev.endMinute || 0);
+    return text;
+  }
+
+  function formatClock(date) {
+    const p = shanghaiParts(date);
+    return pad(p.month) + "/" + pad(p.day) + " " + weekdayNames[p.weekday] + " " + pad(p.hour) + ":" + pad(p.minute) + ":" + pad(p.second);
+  }
+
+  function formatDuration(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return h + "小时" + m + "分";
+    if (m > 0) return m + "分" + s + "秒";
+    return s + "秒";
+  }
+
+  function remainMs(item, now) {
+    if (isOpen(item, now)) return windowEnd(item).getTime() - now.getTime();
+    return item.at.getTime() - now.getTime();
+  }
+
+  function appendCountPart(parent, value, unit, minor) {
+    const num = document.createElement("span");
+    num.className = minor ? "num sec" : "num";
+    num.textContent = String(value);
+    const u = document.createElement("span");
+    u.className = minor ? "unit sec" : "unit";
+    u.textContent = unit;
+    parent.append(num, u);
+  }
+
+  function appendRemainBadge(parent, item, now) {
+    const el = document.createElement("span");
+    el.className = "remain-badge";
+    const open = isOpen(item, now);
+    const ms = remainMs(item, now);
+    if (ms > 0 && ms <= 5 * 60 * 1000) el.classList.add("soon");
+    if (ms <= 0 && !open) {
+      el.textContent = "已到点";
+      parent.appendChild(el);
+      return;
+    }
+    const prefix = document.createElement("span");
+    prefix.className = "prefix";
+    prefix.textContent = open ? "还剩" : "还有";
+    el.appendChild(prefix);
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) {
+      appendCountPart(el, h, "小时");
+      appendCountPart(el, m, "分");
+      appendCountPart(el, pad(s), "秒", true);
+    } else if (m > 0) {
+      appendCountPart(el, m, "分");
+      appendCountPart(el, pad(s), "秒", true);
+    } else {
+      appendCountPart(el, s, "秒");
+    }
+    if (open) {
+      const suf = document.createElement("span");
+      suf.className = "prefix";
+      suf.textContent = "结束";
+      el.appendChild(suf);
+    }
+    parent.appendChild(el);
+  }
+
+  function playBeep() {
+    if (!settings.sound) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime;
+      [0, 0.22, 0.44].forEach(function (offset, i) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = i === 2 ? 880 : 740;
+        gain.gain.setValueAtTime(0.0001, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, t + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + offset);
+        osc.stop(t + offset + 0.18);
+      });
+      setTimeout(function () { ctx.close(); }, 1200);
+    } catch (e) {}
+  }
+
+  function flashTitle(text) {
+    let n = 0;
+    clearInterval(titleTimer);
+    titleTimer = setInterval(function () {
+      document.title = n % 2 === 0 ? text : originalTitle;
+      n += 1;
+      if (n > 16) {
+        clearInterval(titleTimer);
+        titleTimer = null;
+        document.title = originalTitle;
+      }
+    }, 700);
+  }
+
+  function notifySystem(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      const n = new Notification(title, {
+        body: body,
+        requireInteraction: true,
+        tag: "aion2tw-opsdesk-" + title + "-" + body.slice(0, 24)
+      });
+      n.onclick = function () { window.focus(); n.close(); };
+    } catch (e) {}
+  }
+
+  function ensureModal() {
+    let back = document.getElementById("remind-modal");
+    if (back) return back;
+    back = document.createElement("div");
+    back.id = "remind-modal";
+    back.className = "modal-back";
+    back.hidden = true;
+    back.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="remind-modal-title"><h3 id="remind-modal-title"></h3><p class="when" id="remind-modal-when"></p><p id="remind-modal-place"></p><p id="remind-modal-note"></p><div class="modal-actions"><button type="button" id="remind-modal-ok">知道了</button></div></div>';
+    document.body.appendChild(back);
+    back.querySelector("#remind-modal-ok").addEventListener("click", closeModal);
+    back.addEventListener("click", function (e) { if (e.target === back) closeModal(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !back.hidden) closeModal();
+    });
+    return back;
+  }
+
+  function showModal(item, lead) {
+    modalQueue.push({ item: item, lead: lead });
+    if (!modalOpen) presentModal();
+  }
+
+  function presentModal() {
+    if (!modalQueue.length) { modalOpen = false; return; }
+    modalOpen = true;
+    const packed = modalQueue.shift();
+    const item = packed.item;
+    const lead = packed.lead;
+    const back = ensureModal();
+    const cat = catOf(item.ev);
+    const modalEl = back.querySelector(".modal");
+    if (modalEl) modalEl.className = "modal" + (cat ? " cat-" + cat : "");
+    const title = lead === 0 ? "活动到点了" : "还有 " + lead + " 分钟";
+    document.getElementById("remind-modal-title").textContent = title + "：" + item.ev.name;
+    document.getElementById("remind-modal-when").textContent = formatWhen(item, new Date()) + "（台服时间）";
+    document.getElementById("remind-modal-place").textContent = item.ev.place;
+    document.getElementById("remind-modal-note").textContent = item.ev.note;
+    back.hidden = false;
+  }
+
+  function closeModal() {
+    const el = document.getElementById("remind-modal");
+    if (el) el.hidden = true;
+    presentModal();
+  }
+
+  function fireAlert(item, lead, isTest) {
+    const when = formatWhen(item, new Date());
+    const title = lead === 0 ? item.ev.name + " 到点了" : item.ev.name + " 还有 " + lead + " 分钟";
+    const body = when + " ｜ " + item.ev.place;
+    playBeep();
+    flashTitle(title);
+    notifySystem(title, body + "。请同时看游戏内倒数。");
+    showModal(item, lead);
+    if (!isTest) fired.add(item.ev.id + "|" + dateKey(item.y, item.m, item.d) + "|" + lead);
+  }
+
+  function checkAlerts(now) {
+    if (!settings.on) return;
+    const to = now.getTime();
+    const windowMs = 3 * 60 * 1000;
+    occurrencesFrom(new Date(to - 4 * 60 * 60 * 1000), 3).forEach(function (item) {
+      if (!groupOn(item.ev)) return;
+      settings.leads.forEach(function (lead) {
+        const trigger = item.at.getTime() - lead * 60 * 1000;
+        const key = item.ev.id + "|" + dateKey(item.y, item.m, item.d) + "|" + lead;
+        if (fired.has(key)) return;
+        if (trigger <= to && trigger > to - windowMs) fireAlert(item, lead, false);
+      });
+    });
+  }
+
+  function headerItem(now) {
+    const items = occurrencesFrom(now, 8);
+    const open = items.filter(function (item) { return isOpen(item, now); });
+    if (open.length) {
+      open.sort(function (a, b) { return remainMs(a, now) - remainMs(b, now); });
+      return open[0];
+    }
+    return items[0] || null;
+  }
+
+  function todaysItems(now) {
+    const p = shanghaiParts(now);
+    return occurrencesFrom(now, 1).filter(function (item) {
+      return (item.y === p.year && item.m === p.month && item.d === p.day) || isOpen(item, now);
+    });
+  }
+
+  function renderHeader(now) {
+    document.getElementById("clock").textContent = formatClock(now);
+    const box = document.getElementById("next-line");
+    box.replaceChildren();
+    const item = headerItem(now);
+    const kicker = document.createElement("span");
+    kicker.className = "next-kicker";
+    if (!item) {
+      kicker.textContent = "下一项";
+      const main = document.createElement("span");
+      main.className = "next-main";
+      main.textContent = "近期没有已核实的固定时刻。";
+      box.append(kicker, main);
+      return;
+    }
+    const open = isOpen(item, now);
+    kicker.textContent = open ? "进行中" : "下一项";
+    const main = document.createElement("span");
+    main.className = "next-main";
+    const name = document.createElement("strong");
+    const cat = catOf(item.ev);
+    if (cat) name.className = "cat-" + cat;
+    name.textContent = item.ev.name;
+    main.append(name, document.createTextNode(" ｜ " + formatWhen(item, now) + " ｜ " + item.ev.place + " ｜ "));
+    box.append(kicker, main);
+    appendRemainBadge(box, item, now);
+  }
+
+  function renderEvents(now) {
+    const list = document.getElementById("today-events");
+    list.replaceChildren();
+    const items = todaysItems(now);
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "今天剩下的已核实固定活动已经结束。";
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (item) {
+      const row = document.createElement("div");
+      const cat = catOf(item.ev);
+      row.className = "event-row" + (cat ? " cat-" + cat : "") + (isOpen(item, now) ? " open" : "");
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      const mid = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "event-name" + (cat ? " cat-" + cat : "");
+      name.textContent = item.ev.name;
+      const meta = document.createElement("div");
+      meta.className = "event-meta";
+      meta.textContent = formatWhen(item, now) + " ｜ " + item.ev.place;
+      mid.append(name, meta);
+      const right = document.createElement("div");
+      appendRemainBadge(right, item, now);
+      row.append(dot, mid, right);
+      if (item.ev.note) row.title = item.ev.note;
+      list.appendChild(row);
+    });
+  }
+
+  function renderChecklist(kind) {
+    const items = kind === "daily" ? dailyItems : weeklyItems;
+    const stamp = kind === "daily" ? gameDayKey(new Date()) : gameWeekKey(new Date());
+    const key = kind === "daily" ? KEYS.daily : KEYS.weekly;
+    const checks = loadChecks(key, stamp);
+    const host = document.getElementById(kind + "-list");
+    const prog = document.getElementById(kind + "-progress");
+    host.replaceChildren();
+    let done = 0;
+    items.forEach(function (item) {
+      if (checks[item.id]) done += 1;
+      const row = document.createElement("div");
+      row.className = "check-row";
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !!checks[item.id];
+      input.addEventListener("change", function () {
+        const next = loadChecks(key, stamp);
+        if (input.checked) next[item.id] = true; else delete next[item.id];
+        saveChecks(key, stamp, next);
+        renderChecklist(kind);
+      });
+      const title = document.createElement("span");
+      title.className = "check-title";
+      title.textContent = item.label;
+      const pri = document.createElement("span");
+      pri.className = "pri";
+      pri.textContent = item.pri;
+      label.append(input, title, pri);
+      const details = document.createElement("details");
+      const sum = document.createElement("summary");
+      sum.textContent = "";
+      const p = document.createElement("p");
+      p.textContent = item.note + (item.reset ? " " + item.reset : "");
+      details.append(sum, p);
+      row.append(label, details);
+      host.appendChild(row);
+    });
+    prog.textContent = done + "/" + items.length;
+  }
+
+  function renderRemindControls() {
+    const onBtn = document.getElementById("btn-toggle-remind");
+    onBtn.textContent = settings.on ? "提醒已开启" : "提醒已关闭";
+    onBtn.setAttribute("aria-pressed", String(settings.on));
+    document.getElementById("chk-sound").checked = settings.sound;
+    document.getElementById("lead-5").checked = settings.leads.indexOf(5) !== -1;
+    document.getElementById("lead-0").checked = settings.leads.indexOf(0) !== -1;
+    ["kairah", "artifact", "dimension", "battleground", "frontier", "riftzone", "nahma", "reset", "trade"].forEach(function (g) {
+      const el = document.getElementById("evt-" + g);
+      if (el) el.checked = !!settings.groups[g];
+    });
+    const notifyBtn = document.getElementById("btn-notify");
+    if (!("Notification" in window)) {
+      notifyBtn.textContent = "此浏览器不支持系统通知";
+      notifyBtn.disabled = true;
+    } else if (Notification.permission === "granted") {
+      notifyBtn.textContent = "系统通知已允许";
+    } else if (Notification.permission === "denied") {
+      notifyBtn.textContent = "系统通知已被拦截";
+    } else {
+      notifyBtn.textContent = "允许系统通知";
+    }
+  }
+
+  function showTab(id) {
+    if (id !== "week") id = "today";
+    ["today", "week"].forEach(function (tab) {
+      const btn = document.getElementById("tab-" + tab);
+      const panel = document.getElementById("panel-" + tab);
+      const on = tab === id;
+      btn.setAttribute("aria-selected", String(on));
+      panel.hidden = !on;
+    });
+    saveJson(KEYS.tab, id);
+  }
+
+  let lastDailyStamp = gameDayKey(new Date());
+  let lastWeeklyStamp = gameWeekKey(new Date());
+
+  function tick() {
+    const now = new Date();
+    const dayStamp = gameDayKey(now);
+    const weekStamp = gameWeekKey(now);
+    if (dayStamp !== lastDailyStamp) {
+      lastDailyStamp = dayStamp;
+      renderChecklist("daily");
+    }
+    if (weekStamp !== lastWeeklyStamp) {
+      lastWeeklyStamp = weekStamp;
+      renderChecklist("week");
+    }
+    renderHeader(now);
+    renderEvents(now);
+    checkAlerts(now);
+  }
+
+  function bind() {
+    document.querySelectorAll("[data-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () { showTab(btn.getAttribute("data-tab")); });
+    });
+    document.getElementById("btn-toggle-remind").addEventListener("click", function () {
+      settings.on = !settings.on;
+      saveJson(KEYS.settings, settings);
+      renderRemindControls();
+    });
+    document.getElementById("chk-sound").addEventListener("change", function (e) {
+      settings.sound = e.target.checked;
+      saveJson(KEYS.settings, settings);
+    });
+    function syncLeads() {
+      const leads = [];
+      if (document.getElementById("lead-5").checked) leads.push(5);
+      if (document.getElementById("lead-0").checked) leads.push(0);
+      settings.leads = leads.length ? leads : [5, 0];
+      saveJson(KEYS.settings, settings);
+    }
+    document.getElementById("lead-5").addEventListener("change", syncLeads);
+    document.getElementById("lead-0").addEventListener("change", syncLeads);
+    ["kairah", "artifact", "dimension", "battleground", "frontier", "riftzone", "nahma", "reset", "trade"].forEach(function (g) {
+      const el = document.getElementById("evt-" + g);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        settings.groups[g] = el.checked;
+        saveJson(KEYS.settings, settings);
+      });
+    });
+    document.getElementById("btn-notify").addEventListener("click", function () {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "granted") { renderRemindControls(); return; }
+      Notification.requestPermission().then(function () { renderRemindControls(); });
+    });
+  }
+
+  document.title = TITLE;
+  bind();
+  renderRemindControls();
+  renderChecklist("daily");
+  renderChecklist("week");
+  const lastTab = loadJson(KEYS.tab, "today");
+  showTab(lastTab === "week" ? "week" : "today");
+  tick();
+  setInterval(tick, 1000);
+})();
+
+</script>
+</body>
+</html>
