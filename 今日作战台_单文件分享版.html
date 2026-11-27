@@ -2983,7 +2983,8 @@ button:hover { filter: brightness(1.2); }
   }
 
   function headerItem(now) {
-    const items = occurrencesFrom(now, 8);
+    if (!settings.on) return null;
+    const items = occurrencesFrom(now, 8).filter(function (item) { return slotOn(item.ev); });
     const open = items.filter(function (item) { return isOpen(item, now); });
     if (open.length) {
       open.sort(function (a, b) { return remainMs(a, now) - remainMs(b, now); });
@@ -3008,7 +3009,7 @@ button:hover { filter: brightness(1.2); }
     name.className = "next-main";
     if (!item) {
       kicker.textContent = "下一项";
-      name.textContent = "近期暂无活动";
+      name.textContent = settings.on ? "暂无已开启提醒的活动" : "提醒已关闭";
       box.replaceChildren(kicker, name);
       return;
     }
@@ -3188,6 +3189,7 @@ button:hover { filter: brightness(1.2); }
       settings.slots[item.ev.id] = !slotOn(item.ev);
       saveJson(KEYS.settings, settings);
       updateReminderButtons();
+      renderHeader(new Date());
     });
     right.append(time, reminder);
     row.append(dot, mid, right, guide);
@@ -3365,6 +3367,7 @@ button:hover { filter: brightness(1.2); }
       settings.on = !settings.on;
       saveJson(KEYS.settings, settings);
       renderRemindControls();
+      renderHeader(new Date());
     });
     document.getElementById("chk-sound").addEventListener("change", function (e) {
       settings.sound = e.target.checked;
@@ -3386,6 +3389,7 @@ button:hover { filter: brightness(1.2); }
         settings.groups[g] = el.checked;
         saveJson(KEYS.settings, settings);
         updateReminderButtons();
+        renderHeader(new Date());
       });
     });
     document.getElementById("btn-notify").addEventListener("click", function () {
